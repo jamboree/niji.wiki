@@ -1,6 +1,3 @@
-Tutorial
-========
-
 ## Basics
 
 Before we show you some code, there're some important things that need to clarify:
