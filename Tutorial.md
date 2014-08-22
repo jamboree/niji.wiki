@@ -24,7 +24,7 @@ A path may contain subpaths, an undividable path is called a 'figure'. A figure 
 
 A closed figure could be either clockwise(CW) or counter-clockwise(CCW). In niji, we use CCW as the normal direction, and CW as the reverse, that is, a positive polygon should appear in CCW, and a hole should appear in CW.
 
-Winding is undefined for open paths or paths that have self-intersection.
+Winding is undefined for open figures or figures that have self-intersection.
 
 ### Coordinate
 
