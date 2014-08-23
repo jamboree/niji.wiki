@@ -101,7 +101,7 @@ p.join_cubic({10, 10}, {30, 60}, {70, 0}, {100, 40}); // join a cubic curve
 To end a figure, call either:
 
 ```c++
-p.cut(); // end a open figure
+p.cut(); // end an open figure
 p.close(); // end a closed figure
 ```
 
@@ -112,3 +112,7 @@ You can even add another path:
 ```c++
 p.add(ellipse<double>({}, 50)); // add a circle
 ```
+
+## Under the hood
+
+[TODO]
