@@ -45,4 +45,70 @@ svg::canvas canvas(file, 1000, 1000); // a 1000 x 1000 canvas writing to file
 canvas.stroke({1, svg::rgb()}); // black stroke with width 1
 ```
 ## Let's draw something
-TODO...
+Predefined graphic objects are located under `boost/niji/graphic/`, and they are class templates parameterized with the coordinate type, for example, to draw a `round_rect`, you include
+
+```c++
+#include <boost/niji/graphic/rect.hpp>
+```
+
+which defines both `round_rect` and `bevel_rect`, then you write
+
+```c++
+// draw a 100 x 100 round_rect with radius 10
+canvas.draw(round_rect<double>({0, 0, 100, 100}, 10));
+```
+
+A `round_rect` will then be drawn, no surprise. You can also define your custom graphic objects, but we'll come to that later.
+
+## Use geometries
+
+Anything that models 1D or 2D geometry concepts defined by Boost.Geometry is also a valid niji path, all you need to do is to include the corresponding headers, which are located under `boost/niji/adapted/`, for example, to draw a box:
+
+```c++
+#include <boost/niji/adapted/box.hpp> // box as path
+#include <boost/niji/support/box.hpp> // our box model
+...
+canvas.draw(box<ipoint>{0, 0, 800, 600});
+```
+
+You can use your own box type as long as it's adapted to Boost.Geometry.
+
+## Define a path
+
+Graphic objects and geometries let you draw some fixed shapes easily, but more often, you'll need to define your paths dynamically. `path` is the standard container for the exact purpose. To use it, include:
+
+```c++
+#include <boost/niji/path.hpp>
+```
+
+It's templated with the point type, to instantiate a path:
+
+```c++
+path<dpoint> p;
+```
+
+`dpoint` is just a point type defined by niji, you can use your own point type as you wish, as long as it's adapted to Boost.Geometry.
+
+We can join points or curves to a path:
+
+```c++
+p.join({0, 0}); // join a point
+p.join_range({{1, 2}, {3, 4}, {5, 6}}); // join a range of points
+p.join_quad({100, 40}, {150, 60}, {180, 30}); // join a quad curve
+p.join_cubic({10, 10}, {30, 60}, {70, 0}, {100, 40}); // join a cubic curve
+```
+
+To end a figure, call either:
+
+```c++
+p.cut(); // end a open figure
+p.close(); // end a closed figure
+```
+
+In constrast to many grahpic libraries, we don't provide operations such as `move_to` and `line_to` in the interface of path, instead, you just join the points you need in a way more like using STL containers, this allows very efficient path manipulation.
+
+You can even add another path:
+
+```c++
+p.add(ellipse<double>({}, 50)); // add a circle
+```
