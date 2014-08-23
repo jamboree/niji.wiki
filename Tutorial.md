@@ -41,7 +41,7 @@ using namespace boost::niji;
 For demonstration, a simple SVG canvas is provided in the example, but bear in mind that it's not part of this library.
 
 ```c++
-svg::canvas canvas(file, 1000, 1000); // a 1000 x 1000 canvas writing to file
+svg::canvas canvas(file, 1000, 1000); // a 1000 x 1000 canvas
 canvas.stroke({1, svg::rgb()}); // black stroke with width 1
 ```
 ## Let's draw something
