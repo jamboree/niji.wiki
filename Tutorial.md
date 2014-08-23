@@ -18,13 +18,13 @@ Path commands are listed below:
 
 A path that starts with `move_to` and ends with either `end_line` or `end_poly` is said to be complete, otherwise it's incomplete. Incomplete paths should only be used when composing a path.
 
-A path may contain subpaths, an undividable path is called a 'figure'. A figure is either open or closed, an open figure is known as line-segments.
+A path may contain subpaths, an undividable path is called a 'figure'. A figure is either open or closed, an open figure is known as line-segments. Note that a closed figure is not the same as an open figure which has its last point and first point overlapped.
 
 ### Winding
 
 A closed figure could be either clockwise(CW) or counter-clockwise(CCW). In niji, we use CCW as the normal direction, and CW as the reverse, that is, a positive polygon should appear in CCW, and a hole should appear in CW.
 
-Winding is undefined for open figures or figures that have self-intersection.
+Winding is undefined for open figures or figures that have self-intersections.
 
 ### Coordinate
 
