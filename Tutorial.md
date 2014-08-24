@@ -129,8 +129,44 @@ Views are pipeable, you can do `path | view1 | view2 | ...` as many as you want.
 
 ## Under the hood
 
-How does `canvas` know how to draw an arbitrary path, does it have to implement all `draw(ellipse)`, `draw(box)`, `draw(path)`, etc...? Of course not, while it's the approach taken by the traditional graphics libraries which only support a limited set of graphics, they often provide functions like `drawCircle`, `drawRect`, `drawPath`, etc..., which are, unfortunately, not extensible/composable. If you want to draw an arbitrary path, the only way you can do with these libs is to call the path commands directly (e.g. `moveTo`, `lineTo`, etc...), or form a path object. Strictly speaking, you can write a helper function as `drawXXX` which calls the path commands to extend the basic graphics set, but still, the path is not composable.
+How does `canvas` know how to draw an arbitrary path, does it have to implement all `draw(ellipse)`, `draw(box)`, `draw(path)`, etc...? Of course not! While it's the approach taken by the traditional graphics libraries which only support a limited set of graphics, providing functions like `drawCircle`, `drawRect`, `drawPath`, etc..., which are, unfortunately, not extensible/composable. If you want to draw an arbitrary path, the only way you can do with these libs is to call the path commands directly (e.g. `moveTo`, `lineTo`, etc...), or form a path object. Strictly speaking, you can write a helper function such as `drawXXX` which calls the path commands to extend the basic graphics set, but still, that won't be composable.
 
-Niji is designed to be highly extensible and composable, so `canvas` doesn't have to know how to draw the paths at all, the paths know how to draw themselves! There're 2 important things behind the scene for the mechanism to work: `iterate` and `sink`.
+Niji is designed to be highly extensible, composable and reusable, so `canvas` doesn't have to know how to draw the paths at all, the paths know how to draw themselves! There're 2 important things behind the scene for the mechanism to work: `iterate` and `sink`.
+
+In STL, people use iterators, while in niji, we use visitors, `iterate` drives the visitor, and `sink` is the visitor itself, which handles the path commands. You can look into the implementation of `canvas::draw`, it's so simple that I can quote the full code here:
+
+```c++
+template<class Path>
+void draw(Path const& path)
+{
+    out << "<path d=\"";
+    iterate(path, basic_svg_sink<Ostream>(out));
+    out << "\" " << _brush << ' ' << _pen << " />";
+}
+```
+
+## Define your graphic path
+
+A native path in niji looks like this:
+
+```c++
+struct GraphicPath
+{
+    using point_type = /*...*/;
+    
+    template<class Sink>
+    void iterate(Sink& sink) const;
+    
+    // [optional]
+    template<class Sink>
+    void reverse_iterate(Sink& sink) const;
+};
+```
+
+* A member typedef `point_type` is required, which is the point type that the path passes to the sink, it need not be exact, but just something that's convertible to.
+* A member function `iterate` is required, which instructs `sink` how to draw the path.
+* A member function `reverse_iterate` is optional, which is for reverse iteration. By reverse, it only requires closed figures to appear in reverse direction, that is, CCW to CW and vice versa. If not provided, the default implementation will be used.
+
+## Define your path view
 
 [TODO]
