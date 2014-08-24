@@ -167,6 +167,33 @@ struct GraphicPath
 * A member function `iterate` is required, which instructs `sink` how to draw the path.
 * A member function `reverse_iterate` is optional, which is for reverse iteration. By reverse, it only requires closed figures to appear in reverse direction, that is, CCW to CW and vice versa. If not provided, the default implementation will be used.
 
+For example, let's implement an `arrow` path:
+
+```c++
+template<class T>
+struct arrow
+{
+    using point_type = boost::niji::point<T>;
+    
+    T r;
+    
+    explicit arrow(T r) : r(r) {}
+    
+    template<class Sink>
+    void iterate(Sink& sink) const
+    {
+        using namespace boost::niji::command;
+        sink(move_to, point_type{});
+        sink(line_to, point_type{-r, -r});
+        sink(line_to, point_type{2 * r, 0});
+        sink(line_to, point_type{-r, r});
+        sink(end_poly);
+    }
+};
+```
+
+Voila! Now you can use `arrow<double>(3.5)` to generate an arrow.
+
 ## Define your path view
 
 [TODO]
