@@ -105,6 +105,8 @@ p.cut(); // end an open figure
 p.close(); // end a closed figure
 ```
 
+If neither `cut` nor `close` is called for the last figure, it's considered open.
+
 In constrast to many grahpic libraries, we don't provide operations such as `move_to` and `line_to` in the interface of path, instead, you just join the points you need in a way more like using STL containers, this allows very efficient path manipulation.
 
 You can even add another path:
@@ -112,6 +114,18 @@ You can even add another path:
 ```c++
 p.add(ellipse<double>({}, 50)); // add a circle
 ```
+
+## Use views
+
+An interesting feature in niji is that you can apply views to a path, like the way people use adaptors in Boost.Range. Views reside in `boost/niji/view/`, for example, to draw a dashed path:
+
+```c++
+#include <boost/niji/view/dash.hpp>
+...
+canvas.draw(path | views::dash<double>({6, 2}));
+```
+
+Views are pipeable, you can do `path | view1 | view2 | ...` as many as you want. And yes, you can define your own views, you'll see that later.
 
 ## Under the hood
 
