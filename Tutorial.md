@@ -129,4 +129,8 @@ Views are pipeable, you can do `path | view1 | view2 | ...` as many as you want.
 
 ## Under the hood
 
+How does `canvas` know how to draw an arbitrary path, does it have to implement all `draw(ellipse)`, `draw(box)`, `draw(path)`, etc...? Of course not, while it's the approach taken by the traditional graphics libraries which only support a limited set of graphics, they often provide functions like `drawCircle`, `drawRect`, `drawPath`, etc..., which are, unfortunately, not extensible/composable. If you want to draw an arbitrary path, the only way you can do with these libs is to call the path commands directly (e.g. `moveTo`, `lineTo`, etc...), or form a path object. Strictly speaking, you can write a helper function as `drawXXX` which calls the path commands to extend the basic graphics set, but still, the path is not composable.
+
+Niji is designed to be highly extensible and composable, so `canvas` doesn't have to know how to draw the paths at all, the paths know how to draw themselves! There're 2 important things behind the scene for the mechanism to work: `iterate` and `sink`.
+
 [TODO]
