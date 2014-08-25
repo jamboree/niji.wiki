@@ -87,7 +87,7 @@ It's templated with the point type, to instantiate a path:
 path<dpoint> p;
 ```
 
-`dpoint` is just a point type defined by niji, you can use your own point type as you wish, as long as it's adapted to Boost.Geometry.
+`dpoint` is just a point type defined by niji, you can use your own point type as long as it's adapted to Boost.Geometry.
 
 We can join points or curves to a path:
 
@@ -125,7 +125,7 @@ An interesting feature in niji is that you can apply views to a path, like the w
 canvas.draw(path | views::dash<double>({6, 2}));
 ```
 
-Views are pipeable, you can do `path | view1 | view2 | ...` as many as you want. And yes, you can define your own views, you'll see that later.
+Views are pipeable, you can do `path | view1 | view2 | ...` as many as you want. You can define your own views as well, you'll see that later.
 
 ## Under the hood
 
@@ -163,7 +163,7 @@ struct GraphicPath
 };
 ```
 
-* A member typedef `point_type` is required, which is the point type that the path passes to the sink, it need not be exact, but just something that's convertible to.
+* A member typedef `point_type` is required, which is the point type that the path passes to the sink.
 * A member function `iterate` is required, which instructs `sink` how to draw the path.
 * A member function `reverse_iterate` is optional, which is for reverse iteration. By reverse, it only requires closed figures to appear in reverse direction, that is, CCW to CW and vice versa. If not provided, the default implementation will be used.
 
@@ -192,7 +192,7 @@ struct arrow
 };
 ```
 
-Voila! Now you can use `arrow<double>(3.5)` to generate an arrow.
+Straight forward, isn't it? Now you can use `arrow<double>(3.5)` to generate an arrow.
 
 ## Define your path view
 
