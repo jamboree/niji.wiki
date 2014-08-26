@@ -145,12 +145,12 @@ void draw(Path const& path)
 }
 ```
 
-## Define your graphic path
+## Implement a path
 
 A native path in niji looks like this:
 
 ```c++
-struct GraphicPath
+struct Path
 {
     using point_type = /*...*/;
     
@@ -194,6 +194,53 @@ struct arrow
 
 Straight forward, isn't it? Now you can use `arrow<double>(3.5)` to generate an arrow.
 
-## Define your path view
+## Implement a view
+
+Defining a view is no harder than defining a path in syntax:
+
+```c++
+struct View : view<View>
+{
+    // [optional]
+    template<class Path>
+    using point_type = /*...*/;
+        
+    template<class Path, class Sink>
+    void iterate(Path const& path, Sink& sink) const;
+    
+    // [optional]
+    template<class Path, class Sink>
+    void reverse_iterate(Path const& path, Sink& sink) const;
+};
+```
+
+* A member template alias `point_type` is optional, default is the point type of `Path`.
+* A member function `iterate` is required.
+* A member function `reverse_iterate` is optional.
+
+## Implement a sink
+
+Sink is the path visitor, which handles the path commands:
+
+```c++
+struct Sink
+{
+    template<class Point>
+    void operator()(move_to_t, Point const& pt) const;
+    
+    template<class Point>
+    void operator()(line_to_t, Point const& pt) const;
+    
+    template<class Point>
+    void operator()(quad_to_t, Point const& pt1, Point const& pt2) const;
+    
+    template<class Point>
+    void operator()(cubic_to_t, Point const& pt1, Point const& pt2, Point const& pt3) const;
+    
+    void operator()(end_line_t) const;
+    
+    void operator()(end_poly_t) const;
+};
+```
 
 [TODO]
