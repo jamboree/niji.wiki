@@ -243,4 +243,163 @@ struct Sink
 };
 ```
 
-[TODO]
+Now that you've known how to define a view and a sink, let's implement a skeleton_view, which turns curves into the corresponding control-point segments.
+
+```c++
+struct skeleton_view : boost::niji::view<skeleton_view>
+{
+    template<class Sink>
+    struct adaptor
+    {
+        Sink& sink;
+
+        template<class Tag, class Point>
+        void operator()(Tag tag, Point const& pt) const
+        {
+            sink(tag, pt);
+        }
+    
+        template<class Point>
+        void operator()(boost::niji::quad_to_t, Point const& pt1, Point const& pt2) const
+        {
+            using namespace boost::niji::command;
+            sink(line_to, pt1);
+            sink(line_to, pt2);
+        }
+    
+        template<class Point>
+        void operator()(boost::niji::cubic_to_t, Point const& pt1, Point const& pt2, Point const& pt3) const
+        {
+            using namespace boost::niji::command;
+            sink(line_to, pt1);
+            sink(line_to, pt2);
+            sink(line_to, pt3);
+        }
+        
+        template<class Tag>
+        void operator()(Tag tag) const
+        {
+            sink(tag);
+        }
+    };
+    
+    template<class Path, class Sink>
+    void iterate(Path const& path, Sink& sink) const
+    {
+        boost::niji::iterate(path, adaptor<Sink>{sink});
+    }
+
+    template<class Path, class Sink>
+    void reverse_iterate(Path const& path, Sink& sink) const
+    {
+        boost::niji::reverse_iterate(path, adaptor<Sink>{sink});
+    }
+};
+
+constexpr skeleton_view skeleton = {};
+```
+
+Now you can play with it:
+
+```c++
+canvas.draw(path | skeleton);
+```
+
+## Compose graphics
+
+Sometimes you may need a graphic object that is made up of other graphics, for example, a donut is made up of an outer circle and an inner reverse circle. While you can define a custom path for that, niji provides a function `compose`, which makes the task much simpler:
+
+```c++
+template<class T>
+auto donut(boost::niji::point<T> const& pt, T o, T i)
+{
+    using namespace boost::niji;
+    
+    return compose
+    (
+        ellipse<T>(pt, o)
+      , ellipse<T>(pt, i) | views::reverse
+    );
+}
+```
+
+Usage:
+
+```c++
+canvas.draw(donut<double>({}, 50, 30));
+```
+
+However, the resultant path has some redundant data, that is, there're 2 same `pt`s and each ellipse internally holds `rx` and `ry` which are the same for a circle.
+
+Another function, `lazy`, comes to rescue. Instead of returning the composite directly, we can return a lazy path that evaluates to the composite on use. Let's refine our implementation:
+
+```c++
+template<class T>
+auto donut(boost::niji::point<T> const& pt, T o, T i)
+{
+    using namespace boost::niji;
+    
+    return lazy([=]
+    {
+        return compose
+        (
+            ellipse<T>(pt, o)
+          , ellipse<T>(pt, i) | views::reverse
+        );
+    });
+}
+```
+
+The usage is the same as before, but the object is now smaller, with only the necessary data -- `pt`, `o` and `i`.
+
+## Type erase a path
+
+Sometimes you have to store different paths somewhere for later processing, so you need a path container that can store any path. Of course, `path` can do the job, but the downside is that it expands the path so it may take much more space than the original path.
+
+`any_path` is a lightweight, type-erased path that can store an arbitrary path with a certain point type, for instance:
+
+```c++
+#include <boost/niji/any_path.hpp>
+...
+any_path<dpoint> any;
+...
+any = ellipse<double>({}, 100);
+...
+canvas.draw(any | views::stroke<double>(0.5));
+```
+
+Even though `any_path` is type-erased, you can still apply views on it.
+
+## Group paths
+
+If you need to group paths together, `group` is what you're looking for:
+
+```c++
+#include <boost/niji/group.hpp>
+...
+group<ellipse<double>> ellipses; // a group of ellipses
+group<any_path<dpoint>> paths; // a group of any_paths
+...
+paths.add(ellipses | views::translate(100, 0));
+canvas.draw(paths | views::offset<double>(10));
+```
+
+### path as group, group of path or group of any_path?
+
+All of the 3 can be used for path grouping:
+
+```c++
+path<dpoint> p;
+group<path<dpoint>> gp;
+group<any_path<dpoint>> ga;
+
+p.add(somePath);
+gp.add(somePath);
+ga.add(somePath);
+```
+
+but which one should you use? here's my suggestion:
+* If you want to keep the paths separate, don't use path as group.
+* If you want space efficiency, use group of any_path.
+* If you want flexible path manipulation, use group of path.
+* If you want fastest path iteration, use path as group.
