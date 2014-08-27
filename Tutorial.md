@@ -310,6 +310,8 @@ canvas.draw(path | skeleton);
 Sometimes you may need a graphic object that is made up of other graphics, for example, a donut is made up of an outer circle and an inner reverse circle. While you can define a custom path for that, niji provides a function `compose`, which makes the task much simpler:
 
 ```c++
+#include <boost/niji/compose.hpp>
+...
 template<class T>
 auto donut(boost::niji::point<T> const& pt, T o, T i)
 {
@@ -334,6 +336,8 @@ However, the resultant path has some redundant data, that is, there're 2 same `p
 Another function, `lazy`, comes to rescue. Instead of returning the composite directly, we can return a lazy path that evaluates to the composite on use. Let's refine our implementation:
 
 ```c++
+#include <boost/niji/lazy.hpp>
+...
 template<class T>
 auto donut(boost::niji::point<T> const& pt, T o, T i)
 {
@@ -368,7 +372,7 @@ any = ellipse<double>({}, 100);
 canvas.draw(any | views::stroke<double>(0.5));
 ```
 
-Even though `any_path` is type-erased, you can still apply views on it.
+Even though `any_path` is type-erased, you can still apply views to it.
 
 ## Group paths
 
