@@ -38,14 +38,14 @@ Throughout this tutorial, the following is assumed to be used:
 using namespace boost::niji;
 ```
 
-For demonstration, a simple SVG canvas is provided in the example, but bear in mind that it's not part of this library.
+For demonstration, a simple SVG canvas is provided in the [example](/jamboree/niji/tree/master/example), but bear in mind that it's not part of this library.
 
 ```c++
 svg::canvas canvas(file, 1000, 1000); // a 1000 x 1000 canvas
 canvas.stroke({1, svg::rgb()}); // black stroke with width 1
 ```
 ## Let's draw something
-Predefined graphic objects are located under `boost/niji/graphic/`, and they are class templates parameterized with the coordinate type, for example, to draw a `round_rect`, you include
+Predefined graphic objects are located under [`boost/niji/graphic/`](/jamboree/niji/tree/master/include/boost/niji/graphic), and they are class templates parameterized with the coordinate type, for example, to draw a `round_rect`, you include
 
 ```c++
 #include <boost/niji/graphic/rect.hpp>
@@ -62,7 +62,7 @@ A `round_rect` will then be drawn, no surprise. You can also define your custom 
 
 ## Use geometries
 
-Anything that models 1D or 2D geometry concepts defined by Boost.Geometry is also a valid niji path, all you need to do is to include the corresponding headers, which are located under `boost/niji/adapted/`, for example, to draw a box:
+Anything that models 1D or 2D geometry concepts defined by [Boost.Geometry](http://www.boost.org/doc/libs/release/libs/geometry/doc/html/index.html) is also a valid niji path, all you need to do is to include the corresponding headers, which are located under [`boost/niji/adapted/`](/jamboree/niji/tree/master/include/boost/niji/adapted), for example, to draw a box:
 
 ```c++
 #include <boost/niji/adapted/box.hpp> // box as path
@@ -117,7 +117,7 @@ p.add(ellipse<double>({}, 50)); // add a circle
 
 ## Use views
 
-An interesting feature in niji is that you can apply views to a path, like the way people use adaptors in Boost.Range. Views reside in `boost/niji/view/`, for example, to draw a dashed path:
+An interesting feature in niji is that you can apply views to a path, like the way people use adaptors in Boost.Range. Views reside in [`boost/niji/view/`](/jamboree/niji/tree/master/include/boost/niji/view), for example, to draw a dashed path:
 
 ```c++
 #include <boost/niji/view/dash.hpp>
