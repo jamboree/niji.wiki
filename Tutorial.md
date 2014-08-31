@@ -58,7 +58,7 @@ which defines both `round_rect` and `bevel_rect`, then you write
 canvas.draw(round_rect<double>({0, 0, 100, 100}, 10));
 ```
 
-A `round_rect` will then be drawn, no surprise. You can also define your custom graphic objects, but we'll come to that later.
+A `round_rect` will then be drawn. You can also define your custom graphic objects, but we'll come to that later.
 
 ## Use geometries
 
@@ -243,7 +243,7 @@ struct Sink
 };
 ```
 
-Now that you've known how to define a view and a sink, let's implement a skeleton_view, which turns curves into the corresponding control-point segments.
+Now that you know how to define a view and a sink, let's implement a skeleton_view, which turns curves into the corresponding control-point segments.
 
 ```c++
 struct skeleton_view : boost::niji::view<skeleton_view>
@@ -299,7 +299,7 @@ struct skeleton_view : boost::niji::view<skeleton_view>
 constexpr skeleton_view skeleton = {};
 ```
 
-Now you can play with it:
+Usage:
 
 ```c++
 canvas.draw(path | skeleton);
