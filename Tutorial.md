@@ -18,7 +18,7 @@ Path commands are listed below:
 
 A path that starts with `move_to` and ends with either `end_line` or `end_poly` is said to be complete, otherwise it's incomplete. Incomplete paths should only be used when composing a path.
 
-A path may contain subpaths, an undividable path is called a 'figure'. A figure is either open or closed, an open figure is known as line-segments. Note that a closed figure is not the same as an open figure which has its last point and first point overlapped.
+A path may contain subpaths, an undividable path is called a 'figure'. A figure is either open or closed, an open figure is known as line-segments. Note that a closed figure is not the same as an open figure which has its last point and first point coincident.
 
 ### Winding
 
@@ -133,7 +133,15 @@ How does `canvas` know how to draw an arbitrary path, does it have to implement 
 
 Niji is designed to be highly extensible, composable and reusable, so `canvas` doesn't have to know how to draw the paths at all, the paths know how to draw themselves! There're 2 important things behind the scene for the mechanism to work: `iterate` and `sink`.
 
-In STL, people use iterators, while in niji, we use visitors, `iterate` drives the visitor, and `sink` is the visitor itself, which handles the path commands. You can look into the implementation of `canvas::draw`, it's so simple that I can quote the full code here:
+In STL, people use iterators, while in niji, we use visitors: `iterate` drives the visitor, and `sink` is the visitor that handles the path commands. To use general path iteration API, include:
+
+```c++
+#include <boost/niji/iterate.hpp>
+```
+
+which provides both `iterate` and `reverse_iterate`.
+
+As an example, you can look into the implementation of `canvas::draw`, it's so simple that I can quote the full code here:
 
 ```c++
 template<class Path>
@@ -407,3 +415,13 @@ but which one should you use? here's my suggestion:
 * If you want space efficiency, use group of any_path.
 * If you want flexible path manipulation, use group of path.
 * If you want fastest path iteration, use path as group.
+
+## How to stop the iteration
+
+Sometimes you don't want to iterate over all the path data, instead, you want the sink to return as soon as possible. This requires special support in the sink, you have to derive your sink from a special base `stoppable_sink`, which provides a protected member function `stop()`, which as its name suggests, lets you stop the iteration. For `stoppable_sink`, include:
+
+```c++
+#include <boost/niji/support/stoppable_sink.hpp>
+```
+
+Internally, it uses exception mechanism, so you have to have exception enabled.
