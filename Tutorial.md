@@ -204,7 +204,7 @@ Straight forward, isn't it? Now you can use `arrow<double>(3.5)` to generate an 
 
 ## Implement a view
 
-Defining a view is no harder than defining a path in syntax:
+Defining a view is similar to defining a path, with an additional `Path` parameter in the front:
 
 ```c++
 struct View : view<View>
