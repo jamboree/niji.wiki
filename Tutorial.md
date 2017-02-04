@@ -7,18 +7,18 @@ Before we show you some code, there're some important things that need to clarif
 Path is more than a collection of points, it's a series of commands.
 Path commands are listed below:
 
-| Command  | Description            |
-|:---------|:-----------------------|
-| move_to  | move to some point     |
-| line_to  | line to some point     |
-| quad_to  | quadratic bezier curve |
-| cubic_to | cubic bezier curve     |
-| end_line | cut the path           |
-| end_poly | close the path         |
+| Command    | Description            |
+|:-----------|:-----------------------|
+| move_to    | move to some point     |
+| line_to    | line to some point     |
+| quad_to    | quadratic bezier curve |
+| cubic_to   | cubic bezier curve     |
+| end_open   | cut the path           |
+| end_closed | close the path         |
 
-A path that starts with `move_to` and ends with either `end_line` or `end_poly` is said to be complete, otherwise it's incomplete. Incomplete paths should only be used when composing a path.
+A path that starts with `move_to` and ends with either `end_open` or `end_closed` is said to be complete, otherwise it's incomplete. Incomplete paths should only be used when composing a path.
 
-A path may contain subpaths, an undividable path is called a 'figure'. A figure is either open or closed, an open figure is known as line-segments. Note that a closed figure is not the same as an open figure which has its last point and first point coincident.
+A path may contain subpaths, an undividable path is called a "figure". A figure is either open or closed, an open figure is known as line-segments. Note that a closed figure is not the same as an open figure which has its last point and first point coincident.
 
 ### Winding
 
@@ -28,7 +28,7 @@ Winding is undefined for open figures or figures that have self-intersections.
 
 ### Coordinate
 
-Niji uses [Cartesian coordinate system](http://en.wikipedia.org/wiki/Cartesian_coordinate_system), it's irrelevant to what the coordinate system your rendering backend really uses. When we say CCW, we mean it's CCW in Cartesian coordinate, not what it really appears on your screen, if the device coordinate is up-side-down, then a CCW path will appear CW to you but it's still considered CCW.
+Niji uses [Cartesian coordinate system](http://en.wikipedia.org/wiki/Cartesian_coordinate_system), it's irrelevant to what the coordinate system your rendering backend really uses. When we say CCW, we mean it's CCW in Cartesian coordinate, not what it really appears on your screen, if the device coordinate is up-side-down, then a CCW path will appear CW to you but it's still considered CCW in niji.
 
 ## How to read the code
 
@@ -73,7 +73,7 @@ canvas.draw(box<ipoint>{0, 0, 800, 600});
 
 You can use your own box type as long as it's adapted to Boost.Geometry.
 
-## Define a path
+## Use a path
 
 Graphic objects and geometries let you draw some fixed shapes easily, but more often, you'll need to define your paths dynamically. `path` is the standard container for the exact purpose. To use it, include:
 
@@ -87,7 +87,7 @@ It's templated with the point type, to instantiate a path:
 path<dpoint> p;
 ```
 
-`dpoint` is just a point type defined by niji, you can use your own point type as long as it's adapted to Boost.Geometry.
+`dpoint` is just a point type with `double` coordinate defined by niji, you can use your own point type as long as it's adapted to Boost.Geometry.
 
 We can join points or curves to a path:
 
@@ -131,7 +131,7 @@ Views are pipeable, you can do `path | view1 | view2 | ...` as many as you want.
 
 How does `canvas` know how to draw an arbitrary path, does it have to implement all `draw(ellipse)`, `draw(box)`, `draw(path)`, etc...? Of course not! While it's the approach taken by the traditional graphics libraries which only support a limited set of graphics, providing functions like `drawCircle`, `drawRect`, `drawPath`, etc..., which are, unfortunately, not extensible/composable. If you want to draw an arbitrary path, the only way you can do with these libs is to call the path commands directly (e.g. `moveTo`, `lineTo`, etc...), or form a path object. Strictly speaking, you can write a helper function such as `drawXXX` which calls the path commands to extend the basic graphics set, but still, that won't be composable.
 
-Niji is designed to be highly extensible, composable and reusable, so `canvas` doesn't have to know how to draw the paths at all, the paths know how to draw themselves! There're 2 important things behind the scene for the mechanism to work: `render` and `sink`.
+Niji is designed to be highly extensible, composable and reusable, so `canvas` doesn't have to know how to draw the paths at all, the paths know how to draw themselves. There're 2 important things behind the scene for the mechanism to work: `render` and `sink`.
 
 In STL, people use iterators, while in niji, we use visitors: `render` drives the visitor, and `sink` is the visitor that handles the path commands. To use general path iteration API, include:
 
@@ -173,7 +173,7 @@ struct Path
 
 * A member typedef `point_type` is required, which is the point type that the path passes to the sink.
 * A member function `render` is required, which instructs `sink` how to draw the path.
-* A member function `inverse_render` is optional, which is for inverse iteration. By inverse, it only requires closed figures to appear in inverse direction, that is, CCW to CW and vice versa. If not provided, the default implementation will be used.
+* A member function `inverse_render` is optional, which is for inverse iteration. By inverse, it only requires closed figures to appear in inverse direction, that is, CCW to CW and vice versa. If not provided, the default implementation which resorts to `niji::path` will be used.
 
 For example, let's implement an `arrow` path:
 
@@ -195,12 +195,37 @@ struct arrow
         sink(line_to, point_type{-r, -r});
         sink(line_to, point_type{2 * r, 0});
         sink(line_to, point_type{-r, r});
-        sink(end_poly);
+        sink(end_closed);
     }
 };
 ```
 
 Straight forward, isn't it? Now you can use `arrow<double>(3.5)` to generate an arrow.
+
+With the help of `make_generator`, you can define a path in an even simpler way:
+```
+#include <niji/make/generator.hpp>
+```
+The `make_generator` accepts a functor with either one of the signatures below:
+```c++
+void(Sink&, BoolConstant inverse);
+void(Sink&);
+```
+If you want to handle the path orientation, use the form that takes a `BoolConstant` (i.e. `std::true_type`/`std::false_type`), it tells you whether the path should be rendered inverse.
+
+The above example could be rewritten as below:
+```c++
+template<class T>
+auto arrow(T r)
+{
+    using namespace niji;
+    return make_generator([=](auto& sink)
+    {
+        // same as in `render` above...
+    });
+}
+```
+This approach is suitable for defining ad hoc paths.
 
 ## Implement a view
 
@@ -245,9 +270,9 @@ struct Sink
     template<class Point>
     void operator()(cubic_to_t, Point const& pt1, Point const& pt2, Point const& pt3) const;
     
-    void operator()(end_line_t) const;
+    void operator()(end_open_t) const;
     
-    void operator()(end_poly_t) const;
+    void operator()(end_closed_t) const;
 };
 ```
 
@@ -315,17 +340,17 @@ canvas.draw(path | skeleton);
 
 ## Compose graphics
 
-Sometimes you may need a graphic object that is made up of other graphics, for example, a donut is made up of an outer circle and an inner inverse circle. While you can define a custom path for that, niji provides a function `compose`, which makes the task much simpler:
+Sometimes you may need a graphic object that is made up of other graphics, for example, a donut is made up of an outer circle and an inner inverse circle. While you can define a custom path for that, niji provides a function `make_composite`, which makes the task much simpler:
 
 ```c++
-#include <niji/compose.hpp>
+#include <niji/make/composite.hpp>
 ...
 template<class T>
 auto donut(niji::point<T> const& pt, T o, T i)
 {
     using namespace niji;
     
-    return compose
+    return make_composite
     (
         ellipse<T>(pt, o)
       , ellipse<T>(pt, i) | views::inverse
@@ -341,19 +366,19 @@ canvas.draw(donut<double>({}, 50, 30));
 
 However, the resultant path has some redundant data, that is, there're 2 same `pt`s and each ellipse internally holds `rx` and `ry` which are the same for a circle.
 
-Another function, `lazy`, comes to rescue. Instead of returning the composite directly, we can return a lazy path that evaluates to the composite on use. Let's refine our implementation:
+Another function, `make_lazy`, comes to rescue. Instead of returning the composite directly, we can return a lazy path that evaluates to the composite on use. Let's refine our implementation:
 
 ```c++
-#include <niji/lazy.hpp>
+#include <niji/make/lazy.hpp>
 ...
 template<class T>
 auto donut(niji::point<T> const& pt, T o, T i)
 {
     using namespace niji;
     
-    return lazy([=]
+    return make_lazy([=]
     {
-        return compose
+        return make_composite
         (
             ellipse<T>(pt, o)
           , ellipse<T>(pt, i) | views::inverse
@@ -362,7 +387,7 @@ auto donut(niji::point<T> const& pt, T o, T i)
 }
 ```
 
-The usage is the same as before, but the object is now smaller, with only the necessary data -- `pt`, `o` and `i`.
+The usage is the same as before, but the object is now smaller, with only the necessary data - `pt`, `o` and `i`.
 
 ## Type erase a path
 
@@ -382,6 +407,9 @@ canvas.draw(any | views::stroke<double>(0.5));
 
 Even though `any_path` is type-erased, you can still apply views to it.
 
+There's another type-erased `path_ref`. Unlike `any_path`, it doesn't owns the underlying path, instead, it always holds a reference to the path.
+This is particularly useful as parameters.
+
 ## Group paths
 
 If you need to group paths together, you can use `group`:
@@ -395,23 +423,3 @@ group<any_path<dpoint>> paths; // a group of any_paths
 paths.add(ellipses | views::translate(100, 0));
 canvas.draw(paths | views::offset<double>(10));
 ```
-
-### path as group, group of path or group of any_path?
-
-All of the 3 can be used for path grouping:
-
-```c++
-path<dpoint> p;
-group<path<dpoint>> gp;
-group<any_path<dpoint>> ga;
-
-p.add(somePath);
-gp.add(somePath);
-ga.add(somePath);
-```
-
-which one should you use? here's some suggestions:
-* If you want to keep the paths separate, don't use path as group.
-* If you want space efficiency, use group of any_path.
-* If you want flexible path manipulation, use group of path.
-* If you want fast path iteration, use path as group.
