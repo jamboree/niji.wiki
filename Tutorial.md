@@ -18,7 +18,7 @@ Path commands are listed below:
 
 A path that starts with `move_to` and ends with either `end_open` or `end_closed` is said to be complete, otherwise it's incomplete. Incomplete paths should only be used when composing a path.
 
-A path may contain subpaths, an undividable path is called a "figure". A figure is either open or closed, an open figure is known as line-segments. Note that a closed figure is not the same as an open figure which has its last point and first point coincident.
+A path may contain subpaths, an indivisible path is called a "figure". A figure is either open or closed, an open figure is known as line-segments. Note that a closed figure is not the same as an open figure which has its last point and first point coincident.
 
 ### Winding
 
@@ -93,7 +93,7 @@ We can join points or curves to a path:
 
 ```c++
 p.join({0, 0}); // join a point
-p.join_range({{1, 2}, {3, 4}, {5, 6}}); // join a range of points
+p.join_sequence({{1, 2}, {3, 4}, {5, 6}}); // join a sequence of points
 p.join_quad({100, 40}, {150, 60}, {180, 30}); // join a quad curve
 p.join_cubic({10, 10}, {30, 60}, {70, 0}, {100, 40}); // join a cubic curve
 ```
@@ -107,7 +107,15 @@ p.close(); // end a closed figure
 
 If neither `cut` nor `close` is called for the last figure, it's considered open.
 
-In constrast to many grahpic libraries, we don't provide operations such as `move_to` and `line_to` in the interface of path, instead, you just join the points you need in a way more like using STL containers, this allows very efficient path manipulation.
+You can traverse the figures in a path:
+```c++
+for (auto const& figure : p.figures())
+{
+    // each figure is an indivisible path
+}
+```
+
+In contrast to many graphic libraries, we don't provide operations such as `move_to` and `line_to` in the interface of path, instead, you just join the points you need in a way more like using STL containers, this allows efficient path manipulation.
 
 You can even add another path:
 
