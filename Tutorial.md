@@ -428,6 +428,6 @@ If you need to group paths together, you can use `group`:
 group<ellipse<double>> ellipses; // a group of ellipses
 group<any_path<dpoint>> paths; // a group of any_paths
 ...
-paths.add(ellipses | views::translate(100, 0));
+paths.add(ellipses | views::translate<double>(100, 0));
 canvas.draw(paths | views::offset<double>(10));
 ```
